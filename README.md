@@ -1,32 +1,47 @@
-# React + TypeScript + Vite
+# Blossom Ecommerce UI
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + TypeScript + Vite + Redux Toolkit + Material UI.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- JWT Authentication
+- Product management
+- Product search
+- Shopping cart
+- Order creation
+- Order history
+- Responsive UI
 
-## React Compiler
+## Run locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Install:
 
-## Expanding the Oxlint configuration
+npm install
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+Start:
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+npm run dev
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Tests:
+
+npm test
+
+## Login(adm)
+<img width="1330" height="627" alt="image" src="https://github.com/user-attachments/assets/e95f6d52-bac2-49e3-b318-31a15c6c8841" />
+
+## main Screen (Portatil-Desktop) - Filters
+<img width="1338" height="671" alt="image" src="https://github.com/user-attachments/assets/1ab3c09a-6231-4b85-a559-54d132a25a7e" />
+
+## Cell - Filters
+<img width="496" height="586" alt="image" src="https://github.com/user-attachments/assets/20338109-84a0-4a8e-b3d9-bc97aaa20ff0" />
+
+## New product
+<img width="1347" height="674" alt="image" src="https://github.com/user-attachments/assets/14c0cba6-5b88-427c-8548-a04981611636" />
+
+## Edit Product
+<img width="1334" height="670" alt="image" src="https://github.com/user-attachments/assets/bdf88374-1369-4d86-8d08-419c276509b8" />
+
+
+
+
+
