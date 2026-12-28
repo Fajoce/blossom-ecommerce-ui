@@ -45,7 +45,8 @@ npm test
 <img width="1347" height="542" alt="image" src="https://github.com/user-attachments/assets/102fb014-9cc4-461d-85ed-84d36359d472" />
 
 ## As  Customer Rol
-<img width="1338" height="672" alt="image" src="https://github.com/user-attachments/assets/a9ae1444-a942-4d1a-ad73-a52e8c3c6312" />
+<img width="1332" height="674" alt="image" src="https://github.com/user-attachments/assets/ae459f96-e6e1-43c7-9c27-16ca37f29105" />
+
 
 ## Add Cart
 <img width="1338" height="625" alt="image" src="https://github.com/user-attachments/assets/97c9e65d-20e1-48db-9298-7b86dfcac092" />
