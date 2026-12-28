@@ -217,6 +217,13 @@ export default function ProductsPage() {
               variant="outlined"
               startIcon={<ShoppingBag />}
               onClick={() => navigate("/orders")}
+              sx={{
+                fontSize: "0.95rem",
+                minHeight: 40,
+                minWidth: 160,
+                px: 3,
+                textTransform: "none",
+              }}
             >
               My Orders
             </Button>
