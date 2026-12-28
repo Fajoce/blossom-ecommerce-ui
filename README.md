@@ -57,6 +57,11 @@ npm test
 ## My orders
 <img width="1328" height="657" alt="image" src="https://github.com/user-attachments/assets/e28219bd-50db-4427-a9d8-2c6bafd3d4ad" />
 
+## Products Details
+
+<img width="1364" height="680" alt="image" src="https://github.com/user-attachments/assets/ec080df7-fb76-44df-a657-67ef45630456" />
+
+
 
 
 
