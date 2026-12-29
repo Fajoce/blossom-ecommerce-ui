@@ -237,7 +237,13 @@ export default function CartPage() {
               borderRadius: 3,
             }}
           >
-            <Typography fontWeight={700}>{item.name}</Typography>
+            <Typography
+              sx={{
+                fontWeight: 700,
+              }}
+            >
+              {item.name}
+            </Typography>
 
             <Typography>
               Price:
@@ -302,9 +308,13 @@ export default function CartPage() {
           justifyContent: "space-between",
         }}
       >
-        <Typography variant="h5" fontWeight={700}>
+        <Typography
+          variant="h5"
+          sx={{
+            fontWeight: 700,
+          }}
+        >
           Total:
-          {currency(total)}
         </Typography>
 
         <Button
@@ -340,7 +350,13 @@ export default function CartPage() {
 
           <Divider sx={{ my: 2 }} />
 
-          <Typography fontWeight={700}>Products</Typography>
+          <Typography
+            sx={{
+              fontWeight: 700,
+            }}
+          >
+            Products
+          </Typography>
 
           {orderSummary?.items?.map((item, index) => (
             <Paper
