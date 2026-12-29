@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-
+import "@testing-library/jest-dom/vitest";
 import { vi, test, expect } from "vitest";
 
 import {

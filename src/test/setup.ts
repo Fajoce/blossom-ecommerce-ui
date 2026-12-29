@@ -1,6 +1,21 @@
-import { expect } from "vitest";
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import "@testing-library/jest-dom/vitest";
 
-import matchers from "@testing-library/jest-dom/matchers";
+export default defineConfig({
 
+  plugins:[
+    react()
+  ],
 
-expect.extend(matchers);
+  test: {
+
+    environment:"jsdom",
+
+    setupFiles:[
+      "./src/test/setup.ts"
+    ],
+
+  },
+
+});
