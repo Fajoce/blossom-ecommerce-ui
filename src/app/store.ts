@@ -8,6 +8,8 @@ from "../features/cart/cartSlice";
 import categoryReducer from "../features/categories/categorySlice";
 import snackbarReducer
 from "../shared/snackbar/snackbarSlice";
+import dashboardReducer 
+from "../features/dashboard/dashboardSlice";
 
 export const store = configureStore({
   reducer: {
@@ -17,7 +19,8 @@ export const store = configureStore({
     orders: orderReducer,
     categories: categoryReducer,
     cart:cartReducer,
-    snackbar:snackbarReducer
+    snackbar:snackbarReducer,
+    dashboard: dashboardReducer,
   },
 });
 

@@ -24,6 +24,7 @@
     "react-hook-form": "^7.94.0",
     "react-redux": "^9.3.3",
     "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3",
     "yup": "^1.7.1"
   },
   "devDependencies": {
