@@ -41,6 +41,26 @@ npm test
 ## Edit Product
 <img width="1334" height="670" alt="image" src="https://github.com/user-attachments/assets/bdf88374-1369-4d86-8d08-419c276509b8" />
 
+## Delete Product
+<img width="1347" height="542" alt="image" src="https://github.com/user-attachments/assets/102fb014-9cc4-461d-85ed-84d36359d472" />
+
+## As  Customer Rol
+<img width="1338" height="672" alt="image" src="https://github.com/user-attachments/assets/a9ae1444-a942-4d1a-ad73-a52e8c3c6312" />
+
+## Add Cart
+<img width="1338" height="625" alt="image" src="https://github.com/user-attachments/assets/97c9e65d-20e1-48db-9298-7b86dfcac092" />
+
+## Cart - Create order
+<img width="1353" height="672" alt="image" src="https://github.com/user-attachments/assets/0b7be821-3446-41e1-b2a4-06b4fbb9d7ec" />
+
+## My orders
+<img width="1344" height="672" alt="image" src="https://github.com/user-attachments/assets/c2a3e94b-4feb-4ef7-948e-e8181021a216" />
+
+
+
+
+
+
 
 
 
