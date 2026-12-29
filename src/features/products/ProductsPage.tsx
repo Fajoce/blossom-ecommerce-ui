@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { ShoppingBag, AddShoppingCart } from "@mui/icons-material";
 
 import { useNavigate } from "react-router-dom";
@@ -45,42 +46,31 @@ export default function ProductsPage() {
     (state) => state.products,
   );
 
-const auth = useAppSelector(
-  (state) => state.auth
-);
-useEffect(() => {
+  const auth = useAppSelector((state) => state.auth);
+  useEffect(() => {
+    console.log("PRODUCT PAGE AUTH:", auth);
+  }, [auth]);
 
-  console.log("PRODUCT PAGE AUTH:", auth);
+  const role = auth.role ?? "";
 
-}, [auth]);
+  const normalizedRole = role.replace("ROLE_", "").toUpperCase();
 
-const role = auth.role ?? "";
+  const isAdmin = normalizedRole === "ADMIN";
 
+  const isCustomer = normalizedRole === "CUSTOMER";
+  const theme = useTheme();
 
-const normalizedRole =
-  role.replace("ROLE_", "").toUpperCase();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
+  console.log("AUTH STATE:", auth);
 
-const isAdmin =
-  normalizedRole === "ADMIN";
+  console.log("AUTH ROLE:", role);
 
+  console.log("NORMALIZED ROLE:", normalizedRole);
 
-const isCustomer =
-  normalizedRole === "CUSTOMER";
+  console.log("IS ADMIN:", isAdmin);
 
-
-
-console.log("AUTH STATE:", auth);
-
-console.log("AUTH ROLE:", role);
-
-console.log("NORMALIZED ROLE:", normalizedRole);
-
-console.log("IS ADMIN:", isAdmin);
-
-console.log("IS CUSTOMER:", isCustomer);
-
- 
+  console.log("IS CUSTOMER:", isCustomer);
 
   const [name, setName] = useState("");
 
@@ -250,64 +240,90 @@ console.log("IS CUSTOMER:", isCustomer);
         </Box>
       )}
 
-      {isAdmin && (
-        <TableContainer component={Paper}>
-          <Table>
+      {isAdmin && !isMobile && (
+        <TableContainer
+          component={Paper}
+          sx={{
+            borderRadius: 3,
+            overflowX: "auto",
+          }}
+        >
+          <Table stickyHeader>
             <TableHead>
               <TableRow>
-                <TableCell>Name</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Name</TableCell>
 
-                <TableCell>Description</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Description</TableCell>
 
-                <TableCell>Price</TableCell>
+                <TableCell align="right" sx={{ fontWeight: "bold" }}>
+                  Price
+                </TableCell>
 
-                <TableCell>Stock</TableCell>
+                <TableCell align="center" sx={{ fontWeight: "bold" }}>
+                  Stock
+                </TableCell>
 
-                <TableCell>Actions</TableCell>
+                <TableCell align="center" sx={{ fontWeight: "bold" }}>
+                  Actions
+                </TableCell>
               </TableRow>
             </TableHead>
 
             <TableBody>
               {products.map((product) => (
-                <TableRow key={product.id}>
+                <TableRow hover key={product.id}>
                   <TableCell>{product.name}</TableCell>
 
-                  <TableCell>{product.description}</TableCell>
+                  <TableCell
+                    sx={{
+                      maxWidth: 250,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {product.description}
+                  </TableCell>
 
-                  <TableCell>
+                  <TableCell align="right">
                     {new Intl.NumberFormat("es-CO", {
                       style: "currency",
                       currency: "COP",
                     }).format(product.price)}
                   </TableCell>
 
-                  <TableCell>
+                  <TableCell align="center">
                     <Chip
                       label={product.stock}
                       color={product.stock > 0 ? "success" : "error"}
                     />
                   </TableCell>
 
-                  <TableCell>
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      onClick={() => editProduct(product.id)}
-                    >
-                      Edit
-                    </Button>
-
-                    <Button
-                      size="small"
-                      color="error"
-                      variant="contained"
+                  <TableCell align="center">
+                    <Box
                       sx={{
-                        ml: 1,
+                        display: "flex",
+                        justifyContent: "center",
+                        gap: 1,
                       }}
-                      onClick={() => removeProduct(product.id)}
                     >
-                      Delete
-                    </Button>
+                      <Button
+                        variant="outlined"
+                        size="small"
+                        onClick={() => editProduct(product.id)}
+                      >
+                        Edit
+                      </Button>
+
+                      <Button
+                        variant="contained"
+                        color="error"
+                        size="small"
+                        onClick={() => removeProduct(product.id)}
+                      >
+                        Delete
+                      </Button>
+                    </Box>
                   </TableCell>
                 </TableRow>
               ))}
@@ -316,43 +332,33 @@ console.log("IS CUSTOMER:", isCustomer);
         </TableContainer>
       )}
 
-      {!isAdmin && (
+      {isAdmin && isMobile && (
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              sm: "repeat(2,1fr)",
-              md: "repeat(3,1fr)",
-            },
-            gap: 3,
+            gap: 2,
           }}
         >
           {products.map((product) => (
-            <Card
-              key={product.id}
-              sx={{
-                borderRadius: 3,
-              }}
-            >
+            <Card key={product.id}>
               <CardContent>
+               
+                  {product.name}
+             
+
                 <Typography
-                  variant="h6"
+                  color="text.secondary"
                   sx={{
-                    fontWeight: 700,
+                    mt: 1,
                   }}
                 >
-                  {product.name}
-                </Typography>
-
-                <Typography color="text.secondary">
                   {product.description}
                 </Typography>
 
                 <Typography
                   sx={{
                     mt: 2,
-                    fontWeight: 700,
+                    fontWeight: "bold",
                   }}
                 >
                   {new Intl.NumberFormat("es-CO", {
@@ -361,21 +367,37 @@ console.log("IS CUSTOMER:", isCustomer);
                   }).format(product.price)}
                 </Typography>
 
-                <Typography>
-                  Stock:
-                  {product.stock}
-                </Typography>
+                <Chip
+                  sx={{
+                    mt: 2,
+                  }}
+                  label={`Stock: ${product.stock}`}
+                  color={product.stock > 0 ? "success" : "error"}
+                />
               </CardContent>
 
-              <CardActions>
+              <CardActions
+                sx={{
+                  p: 2,
+                  pt: 0,
+                  gap: 1,
+                }}
+              >
+                <Button
+                  fullWidth
+                  variant="outlined"
+                  onClick={() => editProduct(product.id)}
+                >
+                  Edit
+                </Button>
+
                 <Button
                   fullWidth
                   variant="contained"
-                  startIcon={<AddShoppingCart />}
-                  disabled={product.stock <= 0}
-                  onClick={() => addProductCart(product)}
+                  color="error"
+                  onClick={() => removeProduct(product.id)}
                 >
-                  {product.stock <= 0 ? "Out of stock" : "Add Cart"}
+                  Delete
                 </Button>
               </CardActions>
             </Card>
