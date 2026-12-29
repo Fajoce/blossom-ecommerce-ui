@@ -5,6 +5,11 @@ import { ShoppingBag, AddShoppingCart } from "@mui/icons-material";
 import { Logout } from "@mui/icons-material";
 import { logout } from "../auth/authSlice";
 import { useNavigate } from "react-router-dom";
+import { Inventory2 } from "@mui/icons-material";
+
+import { showSnackbar } from "../../shared/snackbar/snackbarSlice";
+
+import AdminDashboard from "../dashboard/AdminDashboard";
 
 import {
   Container,
@@ -21,11 +26,10 @@ import {
   Button,
   Box,
   Chip,
-  Snackbar,
   Card,
   CardContent,
   CardActions,
-  CircularProgress,
+  Skeleton,
 } from "@mui/material";
 
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
@@ -36,6 +40,48 @@ import { addToCart } from "../cart/cartSlice";
 
 import type { Product } from "./productApi";
 
+function ProductSkeleton() {
+    return (
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "repeat(2,1fr)",
+            md: "repeat(3,1fr)",
+          },
+          gap: 3,
+        }}
+      >
+        {[1, 2, 3, 6].map((item) => (
+          <Card
+            key={item}
+            sx={{
+              borderRadius: 3,
+            }}
+          >
+            <CardContent>
+              <Skeleton variant="text" height={35} />
+
+              <Skeleton variant="text" width="80%" />
+
+              <Skeleton
+                variant="rectangular"
+                height={40}
+                sx={{
+                  mt: 2,
+                }}
+              />
+            </CardContent>
+
+            <CardActions>
+              <Skeleton variant="rectangular" width="100%" height={40} />
+            </CardActions>
+          </Card>
+        ))}
+      </Box>
+    );
+  }
 export default function ProductsPage() {
   const dispatch = useAppDispatch();
 
@@ -46,6 +92,8 @@ export default function ProductsPage() {
   const { products, loading, error } = useAppSelector(
     (state) => state.products,
   );
+
+  
 
   const auth = useAppSelector((state) => state.auth);
   useEffect(() => {
@@ -79,10 +127,6 @@ export default function ProductsPage() {
 
   const [maxPrice, setMaxPrice] = useState("");
 
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-
-  const [snackbarMessage, setSnackbarMessage] = useState("");
-
   useEffect(() => {
     dispatch(fetchProducts());
   }, [dispatch]);
@@ -103,9 +147,12 @@ export default function ProductsPage() {
     const exists = cart.items.some((item) => item.productId === product.id);
 
     if (exists) {
-      setSnackbarMessage("Product already exists in cart");
-
-      setSnackbarOpen(true);
+      dispatch(
+        showSnackbar({
+          message: "Product already exists in cart",
+          severity: "warning",
+        }),
+      );
 
       return;
     }
@@ -113,18 +160,18 @@ export default function ProductsPage() {
     dispatch(
       addToCart({
         productId: product.id,
-
         name: product.name,
-
         price: product.price,
-
         quantity: 1,
       }),
     );
 
-    setSnackbarMessage(`${product.name} added to cart`);
-
-    setSnackbarOpen(true);
+    dispatch(
+      showSnackbar({
+        message: `${product.name} added to cart`,
+        severity: "success",
+      }),
+    );
   };
 
   const removeProduct = (id: number) => {
@@ -180,8 +227,58 @@ export default function ProductsPage() {
           Logout
         </Button>
       </Box>
+      {/* Dashboard del administrador */}
+      {isAdmin && <AdminDashboard />}
 
-      {error && <Alert severity="error">{error}</Alert>}
+      {error && (
+        <Alert
+          severity="error"
+          sx={{
+            mb: 3,
+            borderRadius: 3,
+          }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={() => dispatch(fetchProducts())}
+            >
+              Retry
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
+
+      <Paper
+        sx={{
+          p: 3,
+          mb: 4,
+          borderRadius: 3,
+        }}
+      ></Paper>
+
+      {error && (
+        <Alert
+          severity="error"
+          sx={{
+            mb: 3,
+            borderRadius: 3,
+          }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={() => dispatch(fetchProducts())}
+            >
+              Retry
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
 
       <Paper
         sx={{
@@ -256,16 +353,46 @@ export default function ProductsPage() {
         </Box>
       </Paper>
 
-      {loading && products.length === 0 && (
-        <Box
+      {loading && products.length === 0 && <ProductSkeleton />}
+
+      {!loading && products.length === 0 && (
+        <Paper
           sx={{
-            display: "flex",
-            justifyContent: "center",
-            mt: 5,
+            p: 5,
+            textAlign: "center",
+            borderRadius: 3,
           }}
         >
-          <CircularProgress />
-        </Box>
+          <Inventory2
+            sx={{
+              fontSize: 60,
+              mb: 2,
+              color: "text.secondary",
+            }}
+          />
+
+          <Typography variant="h6" gutterBottom>
+            No products found
+          </Typography>
+
+          <Typography
+            color="text.secondary"
+            sx={{
+              mb: 3,
+            }}
+          >
+            There are no products matching your search.
+          </Typography>
+
+          {isAdmin && (
+            <Button
+              variant="contained"
+              onClick={() => navigate("/admin/products/new")}
+            >
+              Create Product
+            </Button>
+          )}
+        </Paper>
       )}
 
       {isAdmin && !isMobile && (
@@ -486,14 +613,6 @@ export default function ProductsPage() {
           ))}
         </Box>
       )}
-
-      <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={3000}
-        onClose={() => setSnackbarOpen(false)}
-      >
-        <Alert severity="success">{snackbarMessage}</Alert>
-      </Snackbar>
     </Container>
   );
 }
