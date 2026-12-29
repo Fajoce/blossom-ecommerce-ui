@@ -4,12 +4,9 @@ import { ShoppingBag, AddShoppingCart } from "@mui/icons-material";
 
 import { useNavigate } from "react-router-dom";
 
-import { jwtDecode } from "jwt-decode";
-
 import {
   Container,
   Typography,
-  CircularProgress,
   Alert,
   Table,
   TableBody,
@@ -23,6 +20,10 @@ import {
   Box,
   Chip,
   Snackbar,
+  Card,
+  CardContent,
+  CardActions,
+  CircularProgress,
 } from "@mui/material";
 
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
@@ -44,6 +45,43 @@ export default function ProductsPage() {
     (state) => state.products,
   );
 
+const auth = useAppSelector(
+  (state) => state.auth
+);
+useEffect(() => {
+
+  console.log("PRODUCT PAGE AUTH:", auth);
+
+}, [auth]);
+
+const role = auth.role ?? "";
+
+
+const normalizedRole =
+  role.replace("ROLE_", "").toUpperCase();
+
+
+const isAdmin =
+  normalizedRole === "ADMIN";
+
+
+const isCustomer =
+  normalizedRole === "CUSTOMER";
+
+
+
+console.log("AUTH STATE:", auth);
+
+console.log("AUTH ROLE:", role);
+
+console.log("NORMALIZED ROLE:", normalizedRole);
+
+console.log("IS ADMIN:", isAdmin);
+
+console.log("IS CUSTOMER:", isCustomer);
+
+ 
+
   const [name, setName] = useState("");
 
   const [minPrice, setMinPrice] = useState("");
@@ -53,20 +91,6 @@ export default function ProductsPage() {
   const [snackbarOpen, setSnackbarOpen] = useState(false);
 
   const [snackbarMessage, setSnackbarMessage] = useState("");
-
-  const token = localStorage.getItem("token");
-
-  let role = "";
-
-  if (token) {
-    const decoded: any = jwtDecode(token);
-
-    role =
-      decoded.role ||
-      decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
-  }
-
-  const isAdmin = role === "ADMIN";
 
   useEffect(() => {
     dispatch(fetchProducts());
@@ -113,92 +137,48 @@ export default function ProductsPage() {
   };
 
   const removeProduct = (id: number) => {
-    if (window.confirm("¿Está seguro de eliminar este producto?")) {
+    if (window.confirm("Are you sure to delete this product?")) {
       dispatch(deleteProductAction(id));
     }
   };
 
   const editProduct = (id: number) => {
-    navigate(`/products/edit/${id}`);
+    navigate(`/admin/products/edit/${id}`);
   };
-
-  if (loading) {
-    return (
-      <Box
-        sx={{
-          mt: 10,
-
-          display: "flex",
-
-          justifyContent: "center",
-
-          alignItems: "center",
-
-          flexDirection: "column",
-
-          gap: 2,
-        }}
-      >
-        <CircularProgress />
-
-        <Typography>Loading products...</Typography>
-      </Box>
-    );
-  }
 
   return (
     <Container
       maxWidth="lg"
       sx={{
-        mt: {
-          xs: 2,
-          md: 5,
-        },
+        mt: 5,
       }}
     >
       <Typography
         variant="h4"
         sx={{
           fontWeight: 700,
-
           mb: 3,
-
-          fontSize: {
-            xs: "1.8rem",
-            md: "2.2rem",
-          },
         }}
       >
-        Product Management
+        {isAdmin ? "Product Management" : "Products"}
       </Typography>
 
-      {error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          {error}
-        </Alert>
-      )}
+      {error && <Alert severity="error">{error}</Alert>}
 
       <Paper
         sx={{
-          p: {
-            xs: 2,
-            md: 3,
-          },
-
+          p: 3,
           mb: 4,
-
           borderRadius: 3,
         }}
       >
         <Box
           sx={{
             display: "flex",
-
             flexDirection: {
               xs: "column",
               md: "row",
             },
-
             gap: 2,
           }}
         >
@@ -206,42 +186,34 @@ export default function ProductsPage() {
             <Button
               variant="contained"
               color="success"
-              onClick={() => navigate("/products/new")}
+              onClick={() => navigate("/admin/products/new")}
             >
               + New Product
             </Button>
           )}
 
           {!isAdmin && (
-            <Button
-              variant="outlined"
-              startIcon={<ShoppingBag />}
-              onClick={() => navigate("/orders")}
-              sx={{
-                fontSize: "0.95rem",
-                minHeight: 40,
-                minWidth: 160,
-                px: 3,
-                textTransform: "none",
-              }}
-            >
-              My Orders
-            </Button>
-          )}
+            <>
+              <Button
+                variant="outlined"
+                startIcon={<ShoppingBag />}
+                onClick={() => navigate("/orders")}
+              >
+                My Orders
+              </Button>
 
-          {!isAdmin && (
-            <Button
-              variant="outlined"
-              color="secondary"
-              onClick={() => navigate("/cart")}
-            >
-              Cart
-            </Button>
+              <Button
+                variant="outlined"
+                color="secondary"
+                onClick={() => navigate("/cart")}
+              >
+                Cart
+              </Button>
+            </>
           )}
 
           <TextField
             label="Name"
-            fullWidth
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -249,7 +221,6 @@ export default function ProductsPage() {
           <TextField
             label="Min Price"
             type="number"
-            fullWidth
             value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
           />
@@ -257,7 +228,6 @@ export default function ProductsPage() {
           <TextField
             label="Max Price"
             type="number"
-            fullWidth
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
           />
@@ -268,16 +238,19 @@ export default function ProductsPage() {
         </Box>
       </Paper>
 
-      {/* DESKTOP TABLE */}
+      {loading && products.length === 0 && (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            mt: 5,
+          }}
+        >
+          <CircularProgress />
+        </Box>
+      )}
 
-      <Box
-        sx={{
-          display: {
-            xs: "none",
-            md: "block",
-          },
-        }}
-      >
+      {isAdmin && (
         <TableContainer component={Paper}>
           <Table>
             <TableHead>
@@ -289,8 +262,6 @@ export default function ProductsPage() {
                 <TableCell>Price</TableCell>
 
                 <TableCell>Stock</TableCell>
-
-                <TableCell>Category</TableCell>
 
                 <TableCell>Actions</TableCell>
               </TableRow>
@@ -317,138 +288,107 @@ export default function ProductsPage() {
                     />
                   </TableCell>
 
-                  <TableCell>{product.categoryId}</TableCell>
-
                   <TableCell>
-                    {isAdmin ? (
-                      <>
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          onClick={() => editProduct(product.id)}
-                        >
-                          Edit
-                        </Button>
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      onClick={() => editProduct(product.id)}
+                    >
+                      Edit
+                    </Button>
 
-                        <Button
-                          size="small"
-                          color="error"
-                          variant="contained"
-                          sx={{ ml: 1 }}
-                          onClick={() => removeProduct(product.id)}
-                        >
-                          Delete
-                        </Button>
-                      </>
-                    ) : (
-                      <Button
-                        variant="contained"
-                        startIcon={<AddShoppingCart />}
-                        onClick={() => addProductCart(product)}
-                      >
-                        Add Cart
-                      </Button>
-                    )}
+                    <Button
+                      size="small"
+                      color="error"
+                      variant="contained"
+                      sx={{
+                        ml: 1,
+                      }}
+                      onClick={() => removeProduct(product.id)}
+                    >
+                      Delete
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </TableContainer>
-      </Box>
+      )}
 
-      {/* MOBILE CARDS */}
-
-      <Box
-        sx={{
-          display: {
-            xs: "flex",
-            md: "none",
-          },
-
-          flexDirection: "column",
-
-          gap: 2,
-        }}
-      >
-        {products.map((product) => (
-          <Paper
-            key={product.id}
-            sx={{
-              p: 2,
-
-              borderRadius: 3,
-            }}
-            elevation={3}
-          >
-            <Typography
+      {!isAdmin && (
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "repeat(2,1fr)",
+              md: "repeat(3,1fr)",
+            },
+            gap: 3,
+          }}
+        >
+          {products.map((product) => (
+            <Card
+              key={product.id}
               sx={{
-                fontWeight: 700,
+                borderRadius: 3,
               }}
             >
-              {product.name}
-            </Typography>
-
-            <Typography>{product.description}</Typography>
-
-            <Typography>
-              Price:{" "}
-              {new Intl.NumberFormat("es-CO", {
-                style: "currency",
-                currency: "COP",
-              }).format(product.price)}
-            </Typography>
-
-            <Typography>Stock: {product.stock}</Typography>
-
-            {isAdmin ? (
-              <Box sx={{ mt: 2 }}>
-                <Button
-                  fullWidth
-                  variant="outlined"
-                  onClick={() => editProduct(product.id)}
+              <CardContent>
+                <Typography
+                  variant="h6"
+                  sx={{
+                    fontWeight: 700,
+                  }}
                 >
-                  Edit
-                </Button>
+                  {product.name}
+                </Typography>
 
+                <Typography color="text.secondary">
+                  {product.description}
+                </Typography>
+
+                <Typography
+                  sx={{
+                    mt: 2,
+                    fontWeight: 700,
+                  }}
+                >
+                  {new Intl.NumberFormat("es-CO", {
+                    style: "currency",
+                    currency: "COP",
+                  }).format(product.price)}
+                </Typography>
+
+                <Typography>
+                  Stock:
+                  {product.stock}
+                </Typography>
+              </CardContent>
+
+              <CardActions>
                 <Button
                   fullWidth
-                  sx={{ mt: 1 }}
-                  color="error"
                   variant="contained"
-                  onClick={() => removeProduct(product.id)}
+                  startIcon={<AddShoppingCart />}
+                  disabled={product.stock <= 0}
+                  onClick={() => addProductCart(product)}
                 >
-                  Delete
+                  {product.stock <= 0 ? "Out of stock" : "Add Cart"}
                 </Button>
-              </Box>
-            ) : (
-              <Button
-                fullWidth
-                sx={{ mt: 2 }}
-                variant="contained"
-                startIcon={<AddShoppingCart />}
-                onClick={() => addProductCart(product)}
-              >
-                Add Cart
-              </Button>
-            )}
-          </Paper>
-        ))}
-      </Box>
+              </CardActions>
+            </Card>
+          ))}
+        </Box>
+      )}
 
       <Snackbar
         open={snackbarOpen}
         autoHideDuration={3000}
         onClose={() => setSnackbarOpen(false)}
-        anchorOrigin={{
-          vertical: "bottom",
-
-          horizontal: "center",
-        }}
       >
-        <Alert severity="success" onClose={() => setSnackbarOpen(false)}>
-          {snackbarMessage}
-        </Alert>
+        <Alert severity="success">{snackbarMessage}</Alert>
       </Snackbar>
     </Container>
   );

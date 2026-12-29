@@ -9,6 +9,7 @@ import LoginPage from "../features/auth/LoginPage";
 import MyOrdersPage from "../features/orders/MyOrdersPage";
 
 import ProductsPage from "../features/products/ProductsPage";
+import ProductCatalogPage from "../features/products/ProductCatalogPage";
 import CartPage from "../features/cart/CartPage";
 
 import OrderDetailPage from "../features/orders/OrderDetailPage";
@@ -38,7 +39,16 @@ export default function AppRouter() {
         />
 
         <Route
-          path="/products/new"
+          path="/admin/products"
+          element={
+            <ProtectedRoute>
+              <ProductsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/products/new"
           element={
             <ProtectedRoute>
               <CreateProductPage />
@@ -47,7 +57,7 @@ export default function AppRouter() {
         />
 
         <Route
-          path="/products/edit/:id"
+          path="/admin/products/edit/:id"
           element={
             <ProtectedRoute>
               <EditProductPage />

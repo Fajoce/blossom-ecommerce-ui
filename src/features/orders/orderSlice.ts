@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
 import { createOrder, getMyOrders } from "./ordersApi";
+import axios from "axios";
 
 export const fetchMyOrders = createAsyncThunk("orders/fetch", async () => {
   return await getMyOrders();
@@ -8,10 +9,19 @@ export const fetchMyOrders = createAsyncThunk("orders/fetch", async () => {
 
 export const createOrderAction = createAsyncThunk(
   "orders/create",
-  async (request: any) => {
-    const order = await createOrder(request);
+  async (request: any, { rejectWithValue }) => {
+    try {
+      return await createOrder(request);
+    } catch (error: any) {
+      if (axios.isAxiosError(error)) {
+        return rejectWithValue(
+          error.response?.data?.message ??
+            "Error creating order - stock is insufficient",
+        );
+      }
 
-    return order;
+      return rejectWithValue("Unexpected error");
+    }
   },
 );
 

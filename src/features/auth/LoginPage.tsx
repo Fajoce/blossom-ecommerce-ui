@@ -55,15 +55,44 @@ export default function LoginPage() {
     try {
       setValidationError("");
 
-      await dispatch(
+      const result = await dispatch(
         loginAction({
           email,
-
           password,
         }),
       ).unwrap();
 
-      navigate("/products");
+      console.log("LOGIN RESULT:", result);
+
+      if (result.role === "ADMIN") {
+        navigate("/admin/products", {
+          replace: true,
+        });
+      } else if (result.role === "CUSTOMER") {
+        console.log("NAVIGATING CUSTOMER TO PRODUCTS");
+        navigate("/products", {
+          replace: true,
+        });
+      } else {
+        console.error("ROLE NOT RECOGNIZED:", result.role);
+      }
+
+      // result viene del authSlice
+      // { token, role }
+
+      if (result.role === "ADMIN") {
+        navigate("/admin/products", {
+          replace: true,
+        });
+      } else if (result.role === "CUSTOMER") {
+        navigate("/products", {
+          replace: true,
+        });
+      } else {
+        navigate("/products", {
+          replace: true,
+        });
+      }
     } catch (error) {
       console.error("LOGIN ERROR", error);
     }
@@ -73,15 +102,10 @@ export default function LoginPage() {
     <Box
       sx={{
         minHeight: "100vh",
-
         display: "flex",
-
         alignItems: "center",
-
         justifyContent: "center",
-
         background: "linear-gradient(135deg,#667eea 0%,#764ba2 100%)",
-
         p: 2,
       }}
     >
@@ -90,24 +114,7 @@ export default function LoginPage() {
           elevation={10}
           sx={{
             p: 5,
-
             borderRadius: 4,
-
-            animation: "slideUp .5s ease",
-
-            "@keyframes slideUp": {
-              from: {
-                opacity: 0,
-
-                transform: "translateY(40px)",
-              },
-
-              to: {
-                opacity: 1,
-
-                transform: "translateY(0)",
-              },
-            },
           }}
         >
           <Typography
@@ -115,7 +122,6 @@ export default function LoginPage() {
             align="center"
             sx={{
               fontWeight: 700,
-
               mb: 1,
             }}
           >
@@ -133,27 +139,13 @@ export default function LoginPage() {
           </Typography>
 
           {error && (
-            <Alert
-              severity="error"
-              sx={{
-                mb: 3,
-
-                borderRadius: 2,
-              }}
-            >
+            <Alert severity="error" sx={{ mb: 3 }}>
               {error}
             </Alert>
           )}
 
           {validationError && (
-            <Alert
-              severity="warning"
-              sx={{
-                mb: 3,
-
-                borderRadius: 2,
-              }}
-            >
+            <Alert severity="warning" sx={{ mb: 3 }}>
               {validationError}
             </Alert>
           )}
@@ -161,9 +153,7 @@ export default function LoginPage() {
           <Box
             sx={{
               display: "flex",
-
               flexDirection: "column",
-
               gap: 3,
             }}
           >
@@ -215,23 +205,6 @@ export default function LoginPage() {
               size="large"
               disabled={loading}
               onClick={login}
-              sx={{
-                mt: 2,
-
-                py: 1.5,
-
-                borderRadius: 3,
-
-                fontWeight: 700,
-
-                background: "linear-gradient(45deg,#667eea,#764ba2)",
-
-                "&:hover": {
-                  transform: "scale(1.03)",
-                },
-
-                transition: "0.3s",
-              }}
             >
               {loading ? (
                 <CircularProgress size={24} color="inherit" />
