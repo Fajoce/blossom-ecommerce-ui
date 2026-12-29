@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { ShoppingBag, AddShoppingCart } from "@mui/icons-material";
-
+import { Logout } from "@mui/icons-material";
+import { logout } from "../auth/authSlice";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -136,6 +137,14 @@ export default function ProductsPage() {
     navigate(`/admin/products/edit/${id}`);
   };
 
+  const logoutUser = () => {
+    dispatch(logout());
+
+    navigate("/login", {
+      replace: true,
+    });
+  };
+
   return (
     <Container
       maxWidth="lg"
@@ -143,15 +152,34 @@ export default function ProductsPage() {
         mt: 5,
       }}
     >
-      <Typography
-        variant="h4"
+      <Box
         sx={{
-          fontWeight: 700,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 2,
           mb: 3,
         }}
       >
-        {isAdmin ? "Product Management" : "Products"}
-      </Typography>
+        <Typography
+          variant="h4"
+          sx={{
+            fontWeight: 700,
+          }}
+        >
+          {isAdmin ? "Product Management" : "Products"}
+        </Typography>
+
+        <Button
+          variant="contained"
+          color="error"
+          startIcon={<Logout />}
+          onClick={logoutUser}
+        >
+          Logout
+        </Button>
+      </Box>
 
       {error && <Alert severity="error">{error}</Alert>}
 
@@ -342,9 +370,7 @@ export default function ProductsPage() {
           {products.map((product) => (
             <Card key={product.id}>
               <CardContent>
-               
-                  {product.name}
-             
+                {product.name}
 
                 <Typography
                   color="text.secondary"
@@ -398,6 +424,62 @@ export default function ProductsPage() {
                   onClick={() => removeProduct(product.id)}
                 >
                   Delete
+                </Button>
+              </CardActions>
+            </Card>
+          ))}
+        </Box>
+      )}
+      {isCustomer && (
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "repeat(2,1fr)",
+              md: "repeat(3,1fr)",
+            },
+            gap: 3,
+          }}
+        >
+          {products.map((product) => (
+            <Card
+              key={product.id}
+              sx={{
+                borderRadius: 3,
+              }}
+            >
+              <CardContent>
+                <h4>{product.name}</h4>
+
+                <Typography color="text.secondary">
+                  {product.description}
+                </Typography>
+
+                <Typography
+                  sx={{
+                    mt: 2,
+                    fontWeight: "bold",
+                  }}
+                >
+                  {new Intl.NumberFormat("es-CO", {
+                    style: "currency",
+                    currency: "COP",
+                  }).format(product.price)}
+                </Typography>
+
+                <Typography>Stock: {product.stock}</Typography>
+              </CardContent>
+
+              <CardActions>
+                <Button
+                  fullWidth
+                  variant="contained"
+                  startIcon={<AddShoppingCart />}
+                  disabled={product.stock <= 0}
+                  onClick={() => addProductCart(product)}
+                >
+                  {product.stock <= 0 ? "Out of stock" : "Add Cart"}
                 </Button>
               </CardActions>
             </Card>
