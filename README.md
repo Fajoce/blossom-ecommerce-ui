@@ -55,7 +55,9 @@ npm test
 <img width="1353" height="672" alt="image" src="https://github.com/user-attachments/assets/0b7be821-3446-41e1-b2a4-06b4fbb9d7ec" />
 
 ## My orders
-<img width="1344" height="672" alt="image" src="https://github.com/user-attachments/assets/c2a3e94b-4feb-4ef7-948e-e8181021a216" />
+<img width="1328" height="657" alt="image" src="https://github.com/user-attachments/assets/e28219bd-50db-4427-a9d8-2c6bafd3d4ad" />
+
+
 
 
 
