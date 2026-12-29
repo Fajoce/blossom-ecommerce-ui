@@ -1,21 +1,17 @@
-import {
-  createAsyncThunk,
-  createSlice,
-} from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-import {
-  getDashboard,
-} from "./dashboardApi";
+import { getDashboard } from "./dashboardApi";
+import { getRecentOrders } from "./recentOrdersApi";
 
-
-import type {
-  DashboardResponse,
-} from "./dashboardApi";
+import type { DashboardResponse } from "./dashboardApi";
+import type { RecentOrderResponse } from "./recentOrdersApi";
 
 
 interface DashboardState {
 
   data: DashboardResponse | null;
+
+  recentOrders: RecentOrderResponse[];
 
   loading: boolean;
 
@@ -28,11 +24,14 @@ const initialState: DashboardState = {
 
   data: null,
 
+  recentOrders: [],
+
   loading: false,
 
   error: null,
 
 };
+
 
 
 export const fetchDashboard = createAsyncThunk(
@@ -46,19 +45,40 @@ export const fetchDashboard = createAsyncThunk(
 
 
 
+export const fetchRecentOrders = createAsyncThunk(
+  "dashboard/fetchRecentOrders",
+  async () => {
+
+    console.log("EJECUTANDO fetchRecentOrders");
+
+    const response = await getRecentOrders();
+
+    console.log(
+      "RESPUESTA getRecentOrders",
+      response
+    );
+
+    return response;
+
+  }
+);
+
+
+
 const dashboardSlice = createSlice({
 
   name: "dashboard",
 
   initialState,
 
+
   reducers: {},
 
 
   extraReducers: (builder) => {
 
-
     builder
+
 
       .addCase(
         fetchDashboard.pending,
@@ -97,6 +117,24 @@ const dashboardSlice = createSlice({
           state.error =
             action.error.message ??
             "Error loading dashboard";
+
+        }
+      )
+
+
+      .addCase(
+        fetchRecentOrders.fulfilled,
+        (
+          state,
+          action
+        ) => {
+
+          console.log(
+            "GUARDANDO EN REDUX",
+            action.payload
+          );
+
+          state.recentOrders = action.payload;
 
         }
       );

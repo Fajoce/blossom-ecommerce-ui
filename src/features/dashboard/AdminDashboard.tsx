@@ -2,7 +2,8 @@ import Grid from "@mui/material/Grid";
 
 import DashboardCard from "../../shared/components/DashboardCard";
 import SalesChart from "../../shared/components/SalesChart";
-import RecentOrders from "../../shared/components/RecentOrders";
+import RecentOrders from "./RecentOrders";
+import { fetchRecentOrders } from "./dashboardSlice";
 
 import { useEffect } from "react";
 
@@ -24,7 +25,11 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     dispatch(fetchDashboard());
+
+    dispatch(fetchRecentOrders());
   }, [dispatch]);
+console.log("ADMIN DASHBOARD RENDER");
+
 
   return (
     <>
@@ -43,7 +48,7 @@ export default function AdminDashboard() {
             icon={<Inventory2 />}
           />
         </Grid>
-           <Grid size={{ xs: 12, md: 3 }}>
+        <Grid size={{ xs: 12, md: 3 }}>
           <DashboardCard
             title="Total Orders"
             value={data?.totalOrders ?? 0}
@@ -86,7 +91,8 @@ export default function AdminDashboard() {
 
       <SalesChart />
 
-      <RecentOrders />
+      <RecentOrders  />
+      
     </>
   );
 }
