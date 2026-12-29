@@ -15,8 +15,14 @@ import {
   Alert,
   TextField,
   CircularProgress,
-  Snackbar,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Divider,
 } from "@mui/material";
+
+import type { OrderResponse } from "../orders/ordersApi";
 
 import { useNavigate } from "react-router-dom";
 
@@ -37,15 +43,20 @@ export default function CartPage() {
 
   const [error, setError] = useState("");
 
-  const [successMessage, setSuccessMessage] = useState("");
+  const [orderSummary, setOrderSummary] = useState<OrderResponse | null>(null);
 
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [openSummary, setOpenSummary] = useState(false);
 
   const total = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
-
     0,
   );
+
+  const currency = (value: number) =>
+    new Intl.NumberFormat("es-CO", {
+      style: "currency",
+      currency: "COP",
+    }).format(value);
 
   const changeQuantity = (productId: number, value: string) => {
     const quantity = Number(value);
@@ -54,7 +65,6 @@ export default function CartPage() {
       dispatch(
         updateQuantity({
           productId,
-
           quantity,
         }),
       );
@@ -62,9 +72,9 @@ export default function CartPage() {
   };
 
   const checkout = async () => {
-    const invalidQuantity = items.some((item) => item.quantity <= 0);
+    const invalid = items.some((item) => item.quantity <= 0);
 
-    if (invalidQuantity) {
+    if (invalid) {
       setError("Quantity must be greater than zero");
 
       return;
@@ -83,31 +93,27 @@ export default function CartPage() {
 
       setError("");
 
-      await dispatch(createOrderAction(request)).unwrap();
+      const response = await dispatch(createOrderAction(request)).unwrap();
+
+      console.log("ORDER RESPONSE:", response);
+
+      setOrderSummary(response);
+
+      setOpenSummary(true);
 
       dispatch(clearCart());
-
-      setSuccessMessage("Order created successfully");
-
-      setSnackbarOpen(true);
-
-      setTimeout(() => {
-        navigate("/orders");
-      }, 1000);
     } catch (error: any) {
+      console.error(error);
+
       setError(error?.message || "Error creating order");
     } finally {
       setCreatingOrder(false);
     }
   };
 
-  if (items.length === 0) {
+  if (items.length === 0 && !openSummary) {
     return (
-      <Container
-        sx={{
-          mt: 5,
-        }}
-      >
+      <Container sx={{ mt: 5 }}>
         <Alert severity="info">Your cart is empty</Alert>
       </Container>
     );
@@ -127,13 +133,7 @@ export default function CartPage() {
         variant="h4"
         sx={{
           mb: 3,
-
           fontWeight: 700,
-
-          fontSize: {
-            xs: "1.8rem",
-            md: "2.2rem",
-          },
         }}
       >
         Shopping Cart
@@ -145,7 +145,7 @@ export default function CartPage() {
         </Alert>
       )}
 
-      {/* DESKTOP TABLE */}
+      {/* DESKTOP */}
 
       <Box
         sx={{
@@ -176,25 +176,20 @@ export default function CartPage() {
                 <TableRow key={item.productId}>
                   <TableCell>{item.name}</TableCell>
 
-                  <TableCell>
-                    {new Intl.NumberFormat("es-CO", {
-                      style: "currency",
-                      currency: "COP",
-                    }).format(item.price)}
-                  </TableCell>
+                  <TableCell>{currency(item.price)}</TableCell>
 
                   <TableCell>
                     <TextField
                       type="number"
                       size="small"
                       value={item.quantity}
+                      sx={{
+                        width: 90,
+                      }}
                       slotProps={{
                         htmlInput: {
                           min: 1,
                         },
-                      }}
-                      sx={{
-                        width: 90,
                       }}
                       onChange={(e) =>
                         changeQuantity(item.productId, e.target.value)
@@ -202,18 +197,12 @@ export default function CartPage() {
                     />
                   </TableCell>
 
-                  <TableCell>
-                    {new Intl.NumberFormat("es-CO", {
-                      style: "currency",
-                      currency: "COP",
-                    }).format(item.price * item.quantity)}
-                  </TableCell>
+                  <TableCell>{currency(item.price * item.quantity)}</TableCell>
 
                   <TableCell>
                     <Button
                       variant="outlined"
                       color="error"
-                      disabled={creatingOrder}
                       onClick={() => dispatch(removeFromCart(item.productId))}
                     >
                       Remove
@@ -226,7 +215,7 @@ export default function CartPage() {
         </TableContainer>
       </Box>
 
-      {/* MOBILE CARDS */}
+      {/* MOBILE */}
 
       <Box
         sx={{
@@ -243,49 +232,32 @@ export default function CartPage() {
         {items.map((item) => (
           <Paper
             key={item.productId}
-            elevation={3}
             sx={{
               p: 2,
-
               borderRadius: 3,
             }}
           >
-            <Typography
-              sx={{
-                fontWeight: 700,
-              }}
-            >
-              {item.name}
-            </Typography>
+            <Typography fontWeight={700}>{item.name}</Typography>
 
             <Typography>
-              Price:{" "}
-              {new Intl.NumberFormat("es-CO", {
-                style: "currency",
-                currency: "COP",
-              }).format(item.price)}
+              Price:
+              {currency(item.price)}
             </Typography>
 
             <TextField
-              label="Quantity"
-              type="number"
               fullWidth
+              type="number"
+              label="Quantity"
+              value={item.quantity}
               sx={{
                 mt: 2,
               }}
-              value={item.quantity}
               slotProps={{
                 htmlInput: {
                   min: 1,
                 },
               }}
-              onChange={(e) =>
-                changeQuantity(
-                  item.productId,
-
-                  e.target.value,
-                )
-              }
+              onChange={(e) => changeQuantity(item.productId, e.target.value)}
             />
 
             <Typography
@@ -293,11 +265,8 @@ export default function CartPage() {
                 mt: 2,
               }}
             >
-              Subtotal:{" "}
-              {new Intl.NumberFormat("es-CO", {
-                style: "currency",
-                currency: "COP",
-              }).format(item.price * item.quantity)}
+              Subtotal:
+              {currency(item.price * item.quantity)}
             </Typography>
 
             <Button
@@ -307,7 +276,6 @@ export default function CartPage() {
               }}
               variant="outlined"
               color="error"
-              disabled={creatingOrder}
               onClick={() => dispatch(removeFromCart(item.productId))}
             >
               Remove
@@ -315,6 +283,8 @@ export default function CartPage() {
           </Paper>
         ))}
       </Box>
+
+      {/* TOTAL */}
 
       <Box
         sx={{
@@ -324,32 +294,17 @@ export default function CartPage() {
 
           flexDirection: {
             xs: "column",
-
             md: "row",
           },
 
           gap: 2,
 
           justifyContent: "space-between",
-
-          alignItems: {
-            xs: "stretch",
-
-            md: "center",
-          },
         }}
       >
-        <Typography
-          variant="h5"
-          sx={{
-            fontWeight: 700,
-          }}
-        >
-          Total:{" "}
-          {new Intl.NumberFormat("es-CO", {
-            style: "currency",
-            currency: "COP",
-          }).format(total)}
+        <Typography variant="h5" fontWeight={700}>
+          Total:
+          {currency(total)}
         </Typography>
 
         <Button
@@ -358,28 +313,99 @@ export default function CartPage() {
           disabled={creatingOrder}
           onClick={checkout}
         >
-          {creatingOrder ? (
-            <CircularProgress size={24} color="inherit" />
-          ) : (
-            "Create Order"
-          )}
+          {creatingOrder ? <CircularProgress size={24} /> : "Create Order"}
         </Button>
       </Box>
 
-      <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={3000}
-        onClose={() => setSnackbarOpen(false)}
-        anchorOrigin={{
-          vertical: "bottom",
+      {/* POPUP */}
 
-          horizontal: "center",
-        }}
+      <Dialog
+        open={openSummary}
+        onClose={() => setOpenSummary(false)}
+        fullWidth
+        maxWidth="sm"
       >
-        <Alert severity="success" onClose={() => setSnackbarOpen(false)}>
-          {successMessage}
-        </Alert>
-      </Snackbar>
+        <DialogTitle>Order created successfully</DialogTitle>
+
+        <DialogContent>
+          <Typography>
+            User:
+            <b> {orderSummary?.userName}</b>
+          </Typography>
+
+          <Typography>
+            Email:
+            <b> {orderSummary?.email}</b>
+          </Typography>
+
+          <Divider sx={{ my: 2 }} />
+
+          <Typography fontWeight={700}>Products</Typography>
+
+          {orderSummary?.items?.map((item, index) => (
+            <Paper
+              key={`${item.productId}-${index}`}
+              sx={{
+                p: 2,
+                mt: 2,
+              }}
+            >
+              <Typography>{item.productName}</Typography>
+
+              <Typography>
+                Quantity:
+                {item.quantity}
+              </Typography>
+
+              <Typography>
+                Price:
+                {currency(item.price)}
+              </Typography>
+
+              <Typography>
+                Subtotal:
+                {currency(item.subtotal)}
+              </Typography>
+            </Paper>
+          ))}
+
+          <Typography
+            sx={{
+              mt: 3,
+
+              fontWeight: 700,
+
+              fontSize: "1.2rem",
+            }}
+          >
+            Total:
+            {currency(orderSummary?.totalAmount ?? 0)}
+          </Typography>
+        </DialogContent>
+
+        <DialogActions>
+          <Button
+            variant="contained"
+            onClick={() => {
+              setOpenSummary(false);
+
+              navigate("/products");
+            }}
+          >
+            Continue Shopping
+          </Button>
+
+          <Button
+            onClick={() => {
+              setOpenSummary(false);
+
+              navigate("/orders");
+            }}
+          >
+            My Orders
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Container>
   );
 }

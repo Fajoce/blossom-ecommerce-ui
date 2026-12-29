@@ -21,15 +21,12 @@ export interface OrderItemResponse {
 
 export interface OrderResponse {
   id: number;
-
   userId: number;
-
+  userName: string;
+  email: string;
   status: string;
-
   totalAmount: number;
-
   items: OrderItemResponse[];
-
   createdAt: string;
 }
 
